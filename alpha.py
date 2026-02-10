@@ -1,5 +1,6 @@
 import numpy as np
 from logistic import logistic
+import matplotlib.pyplot as plt
 
 ''' inizializzazione '''
 points: int = int(1e7)
@@ -28,5 +29,15 @@ for i in range(len(cond_i) - 1):
         delta_i.append(index)
         deltas.append(min(abs(0.5 - logistic(rs[index], 0.5, period))))
         period *= 2
-    
-print(f'alpha = {deltas[-2] / deltas[-1]:.5f}')
+
+alphas: list[float] = []
+for i in range(len(deltas) - 1):
+    alphas.append(deltas[i] / deltas[i + 1])
+print(f'alpha = {alphas[-1]}')
+
+plt.scatter(range(1, len(deltas)), alphas, label = 'Estimations')
+plt.plot([1, len(alphas)], [2.50102] * 2, '--', c = 'red', label = 'Real value')
+plt.xlabel(r'$n$')
+plt.ylabel(r'$\alpha_n$')
+plt.legend(frameon = False)
+plt.show()

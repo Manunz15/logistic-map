@@ -1,24 +1,33 @@
-import numpy as np
+from logistic import find_period
+import matplotlib.pyplot as plt
 from tqdm import tqdm
-from logistic import logistic
 
 ''' inizializzazione '''
-points: int = int(5e7)
-rs: np.ndarray = np.linspace(3.3, 3.6, points + 1)
-e: float = 1 / np.sqrt(points)
-X: np.ndarray = np.ones(points + 1) * 0.8
-period: int = 2
-n: int = 5
-r_bif: list[float] = []
+def find_bifurcation(target_p, r_min, r_max, tol = 1e-12):
+    while (r_max - r_min) > tol:
+        rm = (r_max + r_min) / 2
+        p = find_period(rm, n = 1000000)
+        if p is None or p > target_p:
+            r_max = rm
+        else:
+            r_min = rm
 
-for i in tqdm(range(points)):
-    X[i + 1] = logistic(rs[i], X[i])
+    if p is not None:
+        return (r_max + r_min) / 2
 
-''' cerco dove raddoppia il periodo dell'orbita e salvo il valore di r'''
-for i in tqdm(range(points)):
-    if period < 2**(n + 2) and i > np.sqrt(points) and abs(X[i + period] - X[i]) - abs(X[i + 2 * period] - X[i]) > e:
-        r_bif.append(rs[i])
-        period *= 2
+''' calcolo punti di biforcazione e delta'''
+r_bif = [3]
+for i in tqdm(range(1, 10)):  
+    r_bif.append(find_bifurcation(2**i, r_bif[-1], 3.6))
 
-delta: float = (r_bif[n] - r_bif[n - 1]) / (r_bif[n + 1] - r_bif[n])
-print(f'delta = {delta} \n r = {r_bif}')
+deltas: list[float] = []
+for n in range(3, len(r_bif)):
+    deltas.append((r_bif[n - 1] - r_bif[n - 2]) / (r_bif[n] - r_bif[n - 1]))
+print(f'delta = {deltas[-1]}')
+
+plt.scatter(range(3, len(r_bif)), deltas, label = 'Estimations')
+plt.plot([1, len(r_bif) - 1], [4.669201609103] * 2, '--', c = 'red', label = 'Real value')
+plt.xlabel(r'$n$')
+plt.ylabel(r'$\delta_n$')
+plt.legend(frameon = False)
+plt.show()

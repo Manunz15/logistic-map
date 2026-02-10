@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 from logistic import logistic
 
 ''' inizializzazione '''
-points: int = 1000
+points: int = 1000000
 x = 1e-5
 rs: np.ndarray = np.linspace(0, 4, points)
 n: int = 1000
